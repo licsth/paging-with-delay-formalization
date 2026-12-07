@@ -12,6 +12,7 @@ Paging with deadlines:
 
 - No online algorithm is better than `(k+1/2)`-competitive, given `k+2` pages.
 - By the same analysis as for delay, deadline-triggered FIFO is nonclairvoyant, online and strictly `(k+1)`-competitive, and strictly `k`-competitive on at most `k+1` pages.
+- No nonclairvoyant algorithm, one that does not know deadlines in advance, is better than `(k+1)`-competitive, already on `k+4` pages. So deadline-triggered FIFO is an optimal nonclairvoyant algorithm.
 
 Lower bounds hold with arbitrary additive constants. Build with `lake build`.
 
@@ -19,7 +20,7 @@ Lower bounds hold with arbitrary additive constants. Build with `lake build`.
 
 To audit the statements rather than the proofs, read:
 
-- [`PagingWithDelay.lean`](PagingWithDelay.lean): the eight theorem statements;
+- [`PagingWithDelay.lean`](PagingWithDelay.lean): the nine theorem statements;
 - [`Model.lean`](Model.lean): the definitions they use;
 - [`EventLoop.lean`](EventLoop.lean) and [`Algorithm.lean`](Algorithm.lean): the FIFO event loop and its packaging as an algorithm, to check that the algorithm named by the results is the intended one.
 
@@ -77,6 +78,12 @@ The event loop in `EventLoop.lean` keeps the cache as the pages of the most rece
 
 The adversary keeps an offline _certificate_ (a distinguished node, a set of cheap candidate configurations, a mark and a budget) alongside the input it builds. Each operation requests a page the algorithm does not hold, costing it a fetch or a unit of delay; the certificate processes it for free or pays one unit and refills its candidates. A payment out of a marked candidate refills `k` candidates and clears the mark, an unmarked one refills `k+1` and sets it, so phases average `k+1/2` operations per payment. See [`Proofs/DeadlineLowerBound/README.md`](Proofs/DeadlineLowerBound/README.md).
 
+### Paging with deadlines: the `k+1` lower bound for nonclairvoyant algorithms
+
+`paging_with_delay_nonclairvoyant_deadline_lower_bound`: no nonclairvoyant deadline algorithm (`DeadlineAlgorithm.Nonclairvoyant`) is `ratio`-competitive with `ratio k < k+1` at some `k >= 1` on inputs with at most `k+4` pages, given at least `k+4` pages. With `paging_with_delay_deadline_upper_bound`, the nonclairvoyant deterministic competitive ratio of paging with deadlines is exactly `k+1`.
+
+The adversary keeps the write-up's set `H` of three holes, candidates `𝒞` with promised sets `D_z`, and a budget `B`. Unforced requests have deadline `1`; each round forces at most one pending request at an instant just before the algorithm's next action, which a nonclairvoyant algorithm cannot anticipate. Every round satisfies `(k+1)·ΔB + ΔΦ <= ALG's fetches`, and a candidate's schedule plus one pass through its four holes costs at most `B+4`. See [`Proofs/NonclairvoyantLowerBound/README.md`](Proofs/NonclairvoyantLowerBound/README.md).
+
 ### Paging with deadlines: upper bounds for FIFO
 
 `paging_with_delay_deadline_upper_bound` and `paging_with_delay_deadline_upper_bound_k_plus_one_pages`: `FIFO.deadlineAlgorithm` is a nonclairvoyant, online deadline algorithm that is strictly `(k+1)`-competitive, and strictly `k`-competitive on at most `k+1` pages. With the lower bound, the deterministic competitive ratio of paging with deadlines on `k+2` pages lies in `[k+1/2, k+1]`. Both bounds reuse the charging argument for delay, which does not depend on what triggers a payment. Case 3 cannot occur: some request served at a payment has its deadline there, while in Case 3 the comparator serves it strictly later. This gives `M + Φ_final - Φ_0 <= (k+1) S`, and `<= k S` on `k+1` pages (`Proofs/DeadlineUpperBound/`). The write-up's matching lower bound of `k` on `k+1` pages is classical paging and is not formalized.
@@ -102,12 +109,13 @@ The adversary keeps an offline _certificate_ (a distinguished node, a set of che
 | `Proofs/ThresholdLowerBound/`   | `2k+3/2` lower bound for threshold algorithms                                                                                                                              |
 | `Proofs/DeadlineUpperBound/`    | `k+1` and `k`-on-`k+1`-pages bounds for deadline-triggered FIFO                                                                                                            |
 | `Proofs/DeadlineLowerBound/`    | `k+1/2` lower bound for paging with deadlines                                                                                                                              |
+| `Proofs/NonclairvoyantLowerBound/` | `k+1` lower bound for nonclairvoyant deadline algorithms                                                                                                                |
 | `Proofs/Analysis/`              | Reusable potential, rank, and cache-trace tools                                                                                                                            |
 | `Checks/`                       | Sanity checks on the statements (not part of the library)                                                                                                                  |
 
 ## Formalization status
 
-The project builds without `sorry`, added axioms, `native_decide`, or `unsafe`. For the eight public results, `#print axioms` reports only `propext`, `Classical.choice`, and `Quot.sound`.
+The project builds without `sorry`, added axioms, `native_decide`, or `unsafe`. For the nine public results, `#print axioms` reports only `propext`, `Classical.choice`, and `Quot.sound`.
 
 The separate library `Checks` (built with `lake build Checks`, not by `lake build`) contains sanity checks on the statements. [`Checks/OnlineExamples.lean`](Checks/OnlineExamples.lean) shows that onlineness and nonclairvoyance are neither vacuous nor trivial, including an online but clairvoyant algorithm separating the two. [`Checks/StatementChecks.lean`](Checks/StatementChecks.lean) derives explicit forms of the public statements from their `Competitive` phrasing: bounds against every feasible comparator schedule, and for deadlines against every feasible schedule meeting all deadlines.
 

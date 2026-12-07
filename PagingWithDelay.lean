@@ -9,6 +9,7 @@ import Proofs.GeneralLowerBound.Final
 import Proofs.DeadlineUpperBound.Final
 import Proofs.DeadlineLowerBound.Final
 import Proofs.ThresholdLowerBound.Final
+import Proofs.NonclairvoyantLowerBound.Final
 
 /-!
 # Paging with delay: model and main result
@@ -23,6 +24,7 @@ The definitions are in `Model.lean`. `Checks/StatementChecks.lean` unfolds each 
 6. For paging with deadlines on at most `k+1` pages, deadline-triggered FIFO is strictly `k`-competitive (`Proofs/DeadlineUpperBound/`).
 7. For paging with deadlines on `k+2` pages, no online algorithm is better than `(k+1/2)`-competitive (`Proofs/DeadlineLowerBound/`).
 8. On `k+2` pages, no online threshold algorithm is better than `(2k+3/2)`-competitive (`Proofs/ThresholdLowerBound/`).
+9. For paging with deadlines on at most `k+4` pages, no nonclairvoyant algorithm is better than `(k+1)`-competitive (`Proofs/NonclairvoyantLowerBound/`).
 -/
 
 namespace PagingWithDelay
@@ -87,5 +89,13 @@ theorem threshold_lower_bound {Page : Type*} [DecidableEq Page]
     {ratio : ℕ → Cost} (hratio : 2 * ratio k < 4 * k + 3) :
     ¬ algorithm.Competitive ratio :=
   ThresholdLowerBound.not_competitive hk pages online hratio
+
+/-- **The `k+1` lower bound for nonclairvoyant deadline algorithms.** No nonclairvoyant deadline algorithm is `ratio`-competitive on inputs using at most `k + 4` pages if `ratio k < k + 1` for some `k ≥ 1`, given at least `k + 4` pages. -/
+theorem paging_with_delay_nonclairvoyant_deadline_lower_bound {Page : Type*} [DecidableEq Page]
+    {k : ℕ} (hk : 1 ≤ k) (pages : Fin (k + 4) ↪ Page)
+    {algorithm : DeadlineAlgorithm Page} (nonclairvoyant : algorithm.Nonclairvoyant)
+    {ratio : ℕ → Cost} (hratio : ratio k < k + 1) :
+    ¬ algorithm.Competitive ratio fun input => input.pageUniverse.card ≤ input.cacheSize + 4 :=
+  NonclairvoyantLowerBound.not_competitive_pageUniverse hk pages nonclairvoyant hratio
 
 end PagingWithDelay
