@@ -80,7 +80,7 @@ The adversary keeps an offline _certificate_ (a distinguished node, a set of che
 
 ### Paging with deadlines: the `k+1` lower bound for nonclairvoyant algorithms
 
-`paging_with_delay_nonclairvoyant_deadline_lower_bound`: no nonclairvoyant deadline algorithm (`DeadlineAlgorithm.Nonclairvoyant`) is `ratio`-competitive with `ratio k < k+1` at some `k >= 1` on inputs with at most `k+4` pages, given at least `k+4` pages. With `paging_with_delay_deadline_upper_bound`, the nonclairvoyant deterministic competitive ratio of paging with deadlines is exactly `k+1`.
+`paging_with_delay_nonclairvoyant_deadline_lower_bound`: no nonclairvoyant deadline algorithm (`DeadlineAlgorithm.Nonclairvoyant`) is `ratio`-competitive with `ratio k < k+1` at some `k >= 1`, given at least `k+4` pages. The proof shows more: `NonclairvoyantLowerBound.not_competitive_pageUniverse` holds on inputs with at most `k+4` pages. With `paging_with_delay_deadline_upper_bound`, the nonclairvoyant deterministic competitive ratio of paging with deadlines is exactly `k+1`.
 
 The adversary keeps the write-up's set `H` of three holes, candidates `𝒞` with promised sets `D_z`, and a budget `B`. Unforced requests have deadline `1`; each round forces at most one pending request at an instant just before the algorithm's next action, which a nonclairvoyant algorithm cannot anticipate. Every round satisfies `(k+1)·ΔB + ΔΦ <= ALG's fetches`, and a candidate's schedule plus one pass through its four holes costs at most `B+4`. See [`Proofs/NonclairvoyantLowerBound/README.md`](Proofs/NonclairvoyantLowerBound/README.md).
 
